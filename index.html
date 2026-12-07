@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safar | Intercity bus booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --green:#0E5A3A; --green-d:#093F29; --yellow:#FFC20E; --asphalt:#1E2326; --chalk:#F2F5F1; --white:#fff;
+    --red:#C7312B; --line:#D3DAD1; --muted:#566068; --free:#E4F3E9;
+    --head:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--body); font-size:17px; line-height:1.5; color:var(--asphalt); background:var(--chalk); }
+  h1,h2,h3,h4 { font-family:var(--head); font-weight:700; line-height:1.05; margin:0; letter-spacing:.2px; }
+  h1 { font-size:clamp(2.6rem,6.5vw,4.6rem); }
+  h2 { font-size:clamp(1.9rem,4vw,2.6rem); }
+  h3 { font-size:1.45rem; }
+  p { margin:0; }
+  a { color:inherit; }
+  button, input, select { font-family:inherit; font-size:1rem; }
+  :focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .hidden { display:none !important; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 18px; }
+  .muted { color:var(--muted); }
+  .small { font-size:.9rem; }
+
+  /* buttons */
+  .btn { display:inline-block; border:0; border-radius:4px; padding:11px 20px; background:var(--green); color:#fff; font-weight:600; cursor:pointer; text-decoration:none; line-height:1.2; }
+  .btn:hover { background:var(--green-d); }
+  .btn.yellow { background:var(--yellow); color:var(--asphalt); }
+  .btn.yellow:hover { background:#e9ae00; }
+  .btn.plain { background:transparent; color:var(--asphalt); box-shadow:inset 0 0 0 2px var(--asphalt); }
+  .btn.plain:hover { background:var(--asphalt); color:#fff; }
+  .btn.red { background:var(--red); } .btn.red:hover { background:#a62620; }
+  .btn.sm { padding:7px 13px; font-size:.9rem; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .row-actions { display:flex; flex-wrap:wrap; gap:10px; }
+
+  /* top bar */
+  .bar { background:var(--asphalt); color:#fff; }
+  .bar-in { display:flex; align-items:center; flex-wrap:wrap; gap:6px 24px; padding-top:12px; padding-bottom:12px; }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:var(--head); font-weight:700; font-size:1.9rem; letter-spacing:.5px; }
+  .logo svg { display:block; }
+  .links { display:flex; gap:4px; order:3; width:100%; overflow-x:auto; }
+  .links a { text-decoration:none; padding:6px 12px; border-radius:4px; color:#d9dfd9; white-space:nowrap; }
+  .links a.on { background:#fff; color:var(--asphalt); font-weight:600; }
+  .links a:hover:not(.on) { background:#333a3e; }
+  .bar-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .bar-right .who { color:#d9dfd9; font-size:.95rem; }
+  .bar .btn.plain { color:#fff; box-shadow:inset 0 0 0 2px #fff; } .bar .btn.plain:hover { background:#fff; color:var(--asphalt); }
+  @media (min-width:860px) { .links { order:0; width:auto; } .bar-right { margin-left:auto; } }
+
+  /* hero */
+  .hero { background:var(--green); color:#fff; padding:44px 0 0; }
+  .hero-grid { display:grid; gap:30px; align-items:center; }
+  @media (min-width:900px) { .hero-grid { grid-template-columns:1.05fr .95fr; } }
+  .hero p.lead { font-size:1.15rem; max-width:34em; margin-top:16px; color:#dcebe2; }
+  .board { background:var(--asphalt); border:6px solid #3a4146; border-radius:6px; padding:22px 24px 20px; color:var(--yellow); min-height:238px; box-shadow:0 0 0 3px var(--green-d); }
+  .board .dest { font-family:var(--head); font-weight:700; font-size:clamp(3rem,8vw,5rem); line-height:1; text-transform:uppercase; letter-spacing:2px; }
+  .board .from { color:#fff; font-size:1.1rem; margin-top:6px; }
+  .board .meta { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:18px; padding-top:14px; border-top:2px dashed #4b5358; color:#e8ecd3; font-size:1rem; }
+  .board .meta b { color:var(--yellow); font-family:var(--head); font-size:1.5rem; font-weight:700; margin-right:6px; }
+  .board.flip .dest, .board.flip .from, .board.flip .meta { animation:flip .55s ease; }
+  @keyframes flip { 0% { opacity:0; transform:translateY(-10px); } 100% { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:reduce) { .board.flip .dest, .board.flip .from, .board.flip .meta { animation:none; } html { scroll-behavior:auto; } }
+
+  /* search strip (ticket counter) */
+  .counter { background:#fff; color:var(--asphalt); border-radius:6px 6px 0 0; margin-top:36px; padding:18px 18px 20px; display:grid; gap:14px; }
+  @media (min-width:860px) { .counter { grid-template-columns:1fr 1fr 1fr auto; align-items:end; gap:0; padding:20px 22px; } .counter .f { padding:0 18px; border-left:2px dashed var(--line); } .counter .f:first-child { padding-left:0; border-left:0; } .counter .f:nth-child(3) { padding-right:22px; } }
+  label { display:block; font-weight:600; font-size:.88rem; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:11px 12px; border:2px solid var(--line); border-radius:4px; background:#fff; color:var(--asphalt); }
+  input:focus, select:focus { border-color:var(--green); outline:none; }
+  .counter input { border-color:transparent; border-bottom-color:var(--line); border-radius:0; padding-left:0; font-size:1.2rem; font-weight:500; }
+
+  /* sections */
+  section.block { padding:56px 0 8px; }
+  .sec-head { max-width:40em; margin-bottom:22px; }
+  .sec-head p { margin-top:8px; color:var(--muted); }
+
+  .timetable { background:#fff; border-radius:6px; overflow:hidden; box-shadow:0 1px 0 var(--line); }
+  .tt-row { display:grid; gap:4px 16px; padding:16px 20px; border-top:1px solid var(--line); align-items:center; grid-template-columns:1fr auto; }
+  .tt-row:first-child { border-top:0; }
+  .tt-row .rt { font-family:var(--head); font-size:1.75rem; font-weight:700; }
+  .tt-row .info { color:var(--muted); font-size:.95rem; grid-column:1 / -1; }
+  @media (min-width:760px) { .tt-row { grid-template-columns:1.4fr 1.5fr auto auto; } .tt-row .info { grid-column:auto; } }
+  .tt-row .fare { font-family:var(--head); font-size:1.5rem; font-weight:600; }
+
+  .three { display:grid; gap:26px; }
+  @media (min-width:800px) { .three { grid-template-columns:repeat(3,1fr); gap:34px; } }
+  .three > div { border-top:6px solid var(--green); padding-top:14px; }
+  .three h3 { margin-bottom:8px; }
+
+  .steps { display:grid; gap:20px; counter-reset:s; }
+  @media (min-width:800px) { .steps { grid-template-columns:repeat(3,1fr); } }
+  .step { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; }
+  .step .n { grid-row:span 2; font-family:var(--head); font-weight:700; font-size:4.2rem; line-height:.9; color:var(--yellow); background:var(--asphalt); padding:8px 14px 10px; border-radius:4px; align-self:start; }
+  .step h3 { align-self:end; }
+
+  footer.foot { margin-top:64px; background:var(--asphalt); color:#cbd2cb; padding:30px 0 40px; font-size:.95rem; }
+  footer.foot b { color:#fff; }
+  footer.foot .live { margin-bottom:12px; color:#fff; font-size:1.05rem; }
+
+  /* search page */
+  .page-head { background:var(--green); color:#fff; padding:26px 0 24px; }
+  .page-head p { color:#dcebe2; margin-top:6px; }
+  .search-layout { display:grid; gap:22px; padding-top:26px; align-items:start; }
+  @media (min-width:900px) { .search-layout { grid-template-columns:270px 1fr; } .filters { position:sticky; top:14px; } }
+  .filters { background:#fff; border-radius:6px; padding:18px; display:grid; gap:14px; }
+  .filters h3 { font-size:1.3rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:2px solid var(--line); background:#fff; border-radius:999px; padding:5px 13px; cursor:pointer; font-weight:500; }
+  .chip.on { background:var(--asphalt); border-color:var(--asphalt); color:#fff; }
+  input[type=range] { padding:0; border:0; accent-color:var(--green); }
+
+  .strip { background:#fff; border-radius:4px; display:grid; margin-bottom:14px; box-shadow:0 1px 0 var(--line); }
+  @media (min-width:760px) { .strip { grid-template-columns:150px 1fr 200px; } }
+  .strip .time { padding:16px 18px; background:var(--asphalt); color:var(--yellow); border-radius:4px 4px 0 0; display:flex; align-items:baseline; gap:10px; }
+  @media (min-width:760px) { .strip .time { display:block; border-radius:4px 0 0 4px; } }
+  .strip .time b { font-family:var(--head); font-size:2.7rem; line-height:1; font-weight:700; display:block; }
+  .strip .time span { color:#e8ecd3; font-size:.95rem; }
+  .strip .main { padding:16px 20px; }
+  .strip .main .rt { font-family:var(--head); font-size:1.7rem; font-weight:700; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag { font-size:.85rem; font-weight:500; padding:2px 10px; border-radius:999px; background:var(--chalk); border:1px solid var(--line); }
+  .tag.ok { background:var(--free); border-color:#b7dcc4; color:#0a4a2f; }
+  .tag.full { background:#fbe3e1; border-color:#efb7b2; color:#8e211c; }
+  .tag.wait { background:#fff1c2; border-color:#f0d57a; color:#6b4a00; }
+  .stub { position:relative; padding:16px 20px 18px; border-top:2px dashed var(--line); display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .stub::before, .stub::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:var(--chalk); top:-12px; }
+  .stub::before { left:-11px; } .stub::after { right:-11px; }
+  @media (min-width:760px) { .stub { border-top:0; border-left:2px dashed var(--line); } .stub::before { top:-11px; left:-12px; } .stub::after { top:auto; bottom:-11px; right:auto; left:-12px; } }
+  .stub .price { font-family:var(--head); font-size:2rem; font-weight:700; line-height:1; }
+  .empty { background:#fff; border-radius:6px; padding:28px; }
+
+  /* modal */
+  #overlay { position:fixed; inset:0; background:rgba(20,26,28,.62); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  @media (min-width:760px) { #overlay { align-items:center; padding:20px; } }
+  #modal { background:var(--chalk); width:100%; max-width:780px; max-height:94vh; overflow:auto; border-radius:10px 10px 0 0; }
+  @media (min-width:760px) { #modal { border-radius:8px; } }
+  .m-head { background:var(--asphalt); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .m-head h3 { color:var(--yellow); }
+  .m-head .x { background:none; border:0; color:#fff; font-size:1.7rem; line-height:1; cursor:pointer; padding:0 4px; }
+  .m-body { padding:18px 20px 22px; display:grid; gap:20px; }
+  @media (min-width:760px) { .m-body.two { grid-template-columns:1fr 280px; } }
+  .floor { background:#fff; border:3px solid var(--asphalt); border-radius:30px 30px 8px 8px; padding:16px 18px 18px; max-width:330px; margin:0 auto; width:100%; }
+  .floor .cab { display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed var(--line); padding-bottom:10px; margin-bottom:14px; color:var(--muted); font-size:.9rem; }
+  .seatgrid { display:grid; grid-template-columns:repeat(2,1fr) 22px repeat(2,1fr); gap:9px; }
+  .seat { height:46px; border-radius:6px 6px 3px 3px; border:2px solid var(--green); border-top-width:7px; background:#fff; color:var(--green-d); font-weight:600; cursor:pointer; padding:0; }
+  .seat:hover:not(:disabled) { background:var(--free); }
+  .seat.sel, .seat.sel:hover { background:var(--green); color:#fff; }
+  .seat.mine { background:var(--yellow); border-color:#b88a00; color:var(--asphalt); cursor:default; }
+  .seat.taken { background:repeating-linear-gradient(45deg,#e5e8e4,#e5e8e4 5px,#d6dbd5 5px,#d6dbd5 10px); border-color:#b5bcb3; color:#8b938a; cursor:not-allowed; }
+  .keys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.85rem; color:var(--muted); margin-top:12px; justify-content:center; }
+  .keys i { display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:5px; vertical-align:-2px; border:2px solid var(--green); }
+  .receipt { background:#fff; padding:16px 18px; border-radius:4px; align-self:start; }
+  .receipt h4 { font-size:1.35rem; margin-bottom:8px; }
+  .receipt .line { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .receipt .total { font-family:var(--head); font-size:1.8rem; font-weight:700; display:flex; justify-content:space-between; padding-top:10px; }
+  .receipt .field { margin-top:10px; }
+  .err { color:var(--red); font-weight:500; min-height:1.3em; margin-top:8px; font-size:.95rem; }
+
+  .ticket { background:#fff; border-radius:6px; display:grid; margin-bottom:14px; border-left:8px solid var(--green); }
+  @media (min-width:640px) { .ticket { grid-template-columns:1fr 150px; } }
+  .ticket .tb { padding:16px 18px; }
+  .ticket .rt { font-family:var(--head); font-size:1.9rem; font-weight:700; }
+  .ticket dl { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; margin:10px 0 0; }
+  .ticket dt { color:var(--muted); } .ticket dd { margin:0; font-weight:600; }
+  .ticket .qr { padding:14px; border-top:2px dashed var(--line); text-align:center; }
+  @media (min-width:640px) { .ticket .qr { border-top:0; border-left:2px dashed var(--line); } }
+  .ticket .qr svg { width:100%; max-width:118px; height:auto; }
+  .ticket .qr p { font-size:.75rem; color:var(--muted); margin-top:4px; }
+
+  .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:var(--asphalt); color:#fff; padding:11px 18px; border-radius:4px; z-index:80; max-width:92vw; border-left:6px solid var(--yellow); }
+
+  /* trips + lists */
+  .panel { background:#fff; border-radius:6px; padding:18px 20px; margin-bottom:16px; }
+  .panel h3 { margin-bottom:8px; }
+  .li { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line); }
+  .li:first-of-type { border-top:0; }
+  .li .l { flex:1 1 230px; min-width:0; }
+
+  /* admin */
+  .admin { display:grid; gap:0; min-height:70vh; }
+  @media (min-width:900px) { .admin { grid-template-columns:230px 1fr; } }
+  .side { background:var(--asphalt); padding:10px 12px; display:flex; gap:4px; overflow-x:auto; }
+  @media (min-width:900px) { .side { flex-direction:column; padding:22px 14px; } }
+  .side a { text-decoration:none; color:#cdd4cd; padding:9px 14px; border-radius:4px; white-space:nowrap; }
+  .side a.on { background:var(--yellow); color:var(--asphalt); font-weight:600; }
+  .side a:hover:not(.on) { background:#343b3f; }
+  .a-main { padding:24px 18px 40px; min-width:0; }
+  .a-main h2 { margin-bottom:16px; }
+  .fig { display:grid; grid-template-columns:repeat(2,1fr); background:#fff; border-radius:6px; margin-bottom:18px; }
+  @media (min-width:760px) { .fig { grid-template-columns:repeat(4,1fr); } }
+  .fig > div { padding:16px 18px; border-left:1px solid var(--line); border-top:1px solid var(--line); }
+  .fig b { font-family:var(--head); font-size:2.1rem; display:block; line-height:1.1; }
+  .depot { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; font-size:.97rem; }
+  .depot th { text-align:left; background:var(--asphalt); color:#fff; padding:10px 12px; font-weight:600; white-space:nowrap; }
+  .depot td { padding:11px 12px; border-top:1px solid var(--line); vertical-align:middle; }
+  .tablewrap { overflow-x:auto; margin-bottom:18px; border-radius:6px; }
+  .meter { background:#e4e9e2; height:12px; border-radius:2px; min-width:90px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--green); }
+  .form-grid { display:grid; gap:12px; }
+  @media (min-width:700px) { .form-grid { grid-template-columns:repeat(4,1fr); } }
+  .logrow { padding:9px 0; border-top:1px solid var(--line); }
+  .logrow:first-child { border-top:0; }
+  .logrow time { color:var(--muted); margin-right:8px; font-size:.9rem; }
+  table.ds { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; }
+  .ds th { background:var(--asphalt); color:#fff; text-align:left; padding:10px 14px; }
+  .ds td { padding:11px 14px; border-top:1px solid var(--line); vertical-align:top; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="overlay" class="hidden"><div id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+// ==LOGIC==
+class Bus {
+  constructor(id, name, type, src, dst, time, fare, seatCount) {
+    this.id = id; this.name = name; this.type = type;
+    this.source = src; this.destination = dst;
+    this.departure = Bus.parseTime(time); this.fare = fare;
+    this.seats = new Array(seatCount).fill(null);   // seat map: booking or null
+    this.waiting = [];                              // Queue of {name, phone}
+  }
+  static parseTime(hhmm) { const p = String(hhmm).split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+  static band(minutes) {
+    const h = minutes / 60;
+    if (h >= 5 && h < 12) return "morning";
+    if (h >= 12 && h < 17) return "afternoon";
+    if (h >= 17 && h < 21) return "evening";
+    return "night";
+  }
+  get departureText() { return String(Math.floor(this.departure / 60)).padStart(2, "0") + ":" + String(this.departure % 60).padStart(2, "0"); }
+  available() { return this.seats.filter(s => s === null).length; }
+  firstFreeSeat() { const i = this.seats.indexOf(null); return i === -1 ? -1 : i + 1; }
+  isSeatFree(n) { return Number.isInteger(n) && n >= 1 && n <= this.seats.length && this.seats[n - 1] === null; }
+}
+
+class BusService {
+  constructor() {
+    this.buses = new Map();       // HashMap: bus ID -> Bus
+    this.bookings = new Map();    // HashMap: booking ID -> booking
+    this.users = new Map();       // HashMap: phone -> user
+    this.undo = new Map();        // HashMap: user key -> Stack (array) of actions
+    this.activity = [];           // ArrayList: audit log
+    this.nextId = 1001;
+  }
+
+  // ---------- activity log
+  record(who, msg) {
+    this.activity.unshift({ t: new Date().toISOString(), who, msg });
+    if (this.activity.length > 200) this.activity.length = 200;
+  }
+
+  // ---------- users
+  registerUser(name, phone) {
+    name = String(name || "").trim(); phone = String(phone || "").trim();
+    if (name.length < 2) throw new Error("Enter your full name.");
+    if (!/^[6-9]\d{9}$/.test(phone)) throw new Error("Enter a valid 10-digit mobile number.");
+    let u = this.users.get(phone);
+    if (!u) { u = { name, phone }; this.users.set(phone, u); this.record(name, "Registered as a passenger"); }
+    else if (u.name !== name) u.name = name;
+    return u;
+  }
+
+  // ---------- admin: bus management
+  addBus(b) {
+    if (!b.id || this.buses.has(b.id)) return false;
+    this.buses.set(b.id, b); this.record("Admin", "Added bus " + b.id + " (" + b.source + " to " + b.destination + ")");
+    return true;
+  }
+  updateBus(id, f) {
+    const b = this.buses.get(id); if (!b) return false;
+    b.name = f.name; b.type = f.type; b.source = f.source; b.destination = f.destination;
+    b.departure = Bus.parseTime(f.time); b.fare = f.fare;
+    this.record("Admin", "Updated bus " + id); return true;
+  }
+  removeBus(id) {
+    if (!this.buses.delete(id)) return false;
+    for (const [k, bk] of this.bookings) if (bk.busId === id) this.bookings.delete(k);
+    this.record("Admin", "Removed bus " + id); return true;
+  }
+
+  // ---------- views, sorting, searching
+  allBuses() { return [...this.buses.values()].sort((a, b) => a.id.localeCompare(b.id)); }
+  sortedByDeparture() { return [...this.buses.values()].sort((a, b) => a.departure - b.departure); }
+  /** Binary search (lower bound) on the departure-sorted list: first bus leaving at or after hhmm. */
+  departingAfter(hhmm) {
+    const list = this.sortedByDeparture(), target = Bus.parseTime(hhmm);
+    let low = 0, high = list.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (list[mid].departure < target) low = mid + 1; else high = mid;
+    }
+    return list.slice(low);
+  }
+  find({ from = "", to = "", type = "", after = "", sort = "time", maxFare = 0, band = "" } = {}) {
+    let list = after ? this.departingAfter(after) : this.sortedByDeparture();
+    const f = from.trim().toLowerCase(), t = to.trim().toLowerCase();
+    list = list.filter(b => (!f || b.source.toLowerCase() === f) && (!t || b.destination.toLowerCase() === t)
+      && (!type || b.type === type) && (!maxFare || b.fare <= maxFare) && (!band || Bus.band(b.departure) === band));
+    if (sort === "fare") list.sort((a, b) => a.fare - b.fare);
+    if (sort === "seats") list.sort((a, b) => b.available() - a.available());
+    return list;
+  }
+  /** One row per route: how many buses, first departure, lowest fare. */
+  routes() {
+    const m = new Map();
+    for (const b of this.sortedByDeparture()) {
+      const k = b.source + "|" + b.destination;
+      if (!m.has(k)) m.set(k, { source: b.source, destination: b.destination, count: 0, first: b.departureText, minFare: b.fare });
+      const r = m.get(k); r.count++; r.minFare = Math.min(r.minFare, b.fare);
+    }
+    return [...m.values()];
+  }
+  passengerSummary() {
+    return [...this.users.values()].map(u => {
+      const mine = [...this.bookings.values()].filter(b => b.phone === u.phone);
+      return { name: u.name, phone: u.phone, tickets: mine.length, spent: mine.reduce((a, b) => a + b.fare, 0) };
+    }).sort((a, b) => b.spent - a.spent);
+  }
+  cities() { const s = new Set(); this.buses.forEach(b => { s.add(b.source); s.add(b.destination); }); return [...s].sort(); }
+
+  // ---------- booking (user)
+  bookSeats(busId, user, seatNos) {
+    const bus = this.buses.get(busId);
+    if (!bus) throw new Error("Bus not found.");
+    const seats = [...new Set(seatNos)];
+    if (seats.length === 0) throw new Error("Select at least one seat.");
+    if (seats.length > 6) throw new Error("You can book at most 6 seats at a time.");
+    for (const s of seats) if (!bus.isSeatFree(s)) throw new Error("Seat " + s + " is no longer available.");
+    const made = seats.sort((a, b) => a - b).map(s => this._create(bus, user.name, user.phone, s));
+    this._push(user.phone, { type: "BOOK", ids: made.map(b => b.id) });
+    this.record(user.name, "Booked seat " + seats.join(", ") + " on " + busId);
+    return made;
+  }
+  joinWaiting(busId, user) {
+    const bus = this.buses.get(busId);
+    if (!bus) throw new Error("Bus not found.");
+    if (bus.available() > 0) throw new Error("Seats are available, please book directly.");
+    if (bus.waiting.some(w => w.phone === user.phone)) throw new Error("You are already on this waiting list.");
+    bus.waiting.push({ name: user.name, phone: user.phone });          // enqueue
+    this.record(user.name, "Joined waiting list of " + busId);
+    return bus.waiting.length;
+  }
+  leaveWaiting(busId, phone) {
+    const bus = this.buses.get(busId); if (!bus) return false;
+    const i = bus.waiting.findIndex(w => w.phone === phone);
+    if (i === -1) return false;
+    bus.waiting.splice(i, 1); return true;
+  }
+  myBookings(phone) { return [...this.bookings.values()].filter(b => b.phone === phone).sort((a, b) => a.id - b.id); }
+  myWaiting(phone) {
+    const out = [];
+    for (const bus of this.allBuses()) {
+      const i = bus.waiting.findIndex(w => w.phone === phone);
+      if (i !== -1) out.push({ bus, position: i + 1 });
+    }
+    return out;
+  }
+
+  // ---------- cancellation (user: own tickets, admin: any)
+  cancel(bookingId, actor) {          // actor: {role:"admin"} or {role:"user", phone, name}
+    const bk = this.bookings.get(bookingId);
+    if (!bk) return { ok: false, error: "Booking not found." };
+    if (actor.role !== "admin" && bk.phone !== actor.phone) return { ok: false, error: "You can only cancel your own tickets." };
+    this.bookings.delete(bookingId);
+    const bus = this.buses.get(bk.busId);
+    bus.seats[bk.seat - 1] = null;
+    const key = actor.role === "admin" ? "admin" : actor.phone;
+    this._push(key, { type: "CANCEL", booking: bk });
+    this.record(actor.role === "admin" ? "Admin" : actor.name, "Cancelled booking #" + bookingId + " (" + bk.busId + ", seat " + bk.seat + ")");
+    return { ok: true, promoted: this._promote(bus) };
+  }
+
+  // ---------- undo (one Stack per user)
+  canUndo(key) { const s = this.undo.get(key); return !!(s && s.length); }
+  peekUndo(key) { const s = this.undo.get(key); return s && s.length ? s[s.length - 1] : null; }
+  undoLast(key) {
+    const stack = this.undo.get(key);
+    if (!stack || stack.length === 0) return "Nothing to undo.";
+    const a = stack.pop();                                            // pop
+    if (a.type === "BOOK") {
+      let n = 0;
+      for (const id of a.ids) {
+        const bk = this.bookings.get(id); if (!bk) continue;
+        this.bookings.delete(id);
+        const bus = this.buses.get(bk.busId);
+        if (bus) { bus.seats[bk.seat - 1] = null; this._promote(bus); }
+        n++;
+      }
+      return n ? "Undid " + n + " booking(s)." : "Those bookings were already cancelled.";
+    }
+    const bk = a.booking, bus = this.buses.get(bk.busId);
+    if (!bus) return "Cannot undo: the bus no longer exists.";
+    if (!bus.isSeatFree(bk.seat)) return "Cannot undo: seat " + bk.seat + " was given to a waiting passenger.";
+    this.bookings.set(bk.id, bk); bus.seats[bk.seat - 1] = bk;
+    return "Restored booking #" + bk.id + " (seat " + bk.seat + ").";
+  }
+
+  // ---------- admin statistics
+  stats() {
+    const buses = this.allBuses();
+    let seats = 0, booked = 0, waiting = 0, revenue = 0;
+    buses.forEach(b => { seats += b.seats.length; booked += b.seats.length - b.available(); waiting += b.waiting.length; });
+    this.bookings.forEach(b => { revenue += b.fare; });
+    return { buses: buses.length, seats, booked, waiting, revenue, bookings: this.bookings.size, users: this.users.size,
+             occupancy: seats ? Math.round(booked * 100 / seats) : 0 };
+  }
+  bookingsCsv() {
+    const rows = [["BookingID", "Bus", "Route", "Passenger", "Mobile", "Seat", "Fare"]];
+    [...this.bookings.values()].sort((a, b) => a.id - b.id).forEach(b => {
+      const bus = this.buses.get(b.busId);
+      rows.push([b.id, b.busId, bus ? bus.source + " to " + bus.destination : "", b.name, b.phone, b.seat, b.fare]);
+    });
+    return rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\n");
+  }
+
+  // ---------- persistence
+  toJSON() {
+    return {
+      nextId: this.nextId,
+      buses: this.allBuses().map(b => ({ id: b.id, name: b.name, type: b.type, source: b.source, destination: b.destination,
+        departure: b.departure, fare: b.fare, n: b.seats.length, waiting: b.waiting })),
+      bookings: [...this.bookings.values()],
+      users: [...this.users.values()],
+      activity: this.activity
+    };
+  }
+  static fromJSON(d) {
+    const s = new BusService();
+    s.nextId = d.nextId || 1001;
+    (d.buses || []).forEach(o => {
+      const b = new Bus(o.id, o.name, o.type, o.source, o.destination, "00:00", o.fare, o.n);
+      b.departure = o.departure; b.waiting = o.waiting || [];
+      s.buses.set(b.id, b);
+    });
+    (d.bookings || []).forEach(bk => {
+      const bus = s.buses.get(bk.busId);
+      if (bus && bus.isSeatFree(bk.seat)) { s.bookings.set(bk.id, bk); bus.seats[bk.seat - 1] = bk; }
+    });
+    (d.users || []).forEach(u => s.users.set(u.phone, u));
+    s.activity = d.activity || [];
+    return s;
+  }
+
+  // ---------- helpers
+  _push(key, action) {
+    if (!this.undo.has(key)) this.undo.set(key, []);
+    const st = this.undo.get(key); st.push(action);                   // push
+    if (st.length > 20) st.shift();
+  }
+  _create(bus, name, phone, seat) {
+    const bk = { id: this.nextId++, busId: bus.id, name, phone, seat, fare: bus.fare };
+    this.bookings.set(bk.id, bk); bus.seats[seat - 1] = bk;
+    return bk;
+  }
+  _promote(bus) {
+    if (bus.waiting.length === 0) return null;
+    const seat = bus.firstFreeSeat();
+    if (seat === -1) return null;
+    const w = bus.waiting.shift();                                     // dequeue
+    const bk = this._create(bus, w.name, w.phone, seat);
+    this.record("System", w.name + " moved from waiting list to seat " + seat + " on " + bus.id);
+    return bk;
+  }
+}
+// ==END LOGIC==
+
+
+// ================================================================ UI
+const ADMIN_PIN = "1234";
+const BUS_TYPES = ["AC Seater", "Non-AC Seater", "AC Sleeper"];
+const BANDS = [["morning", "Morning"], ["afternoon", "Afternoon"], ["evening", "Evening"], ["night", "Night"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "Rs. " + Number(n).toLocaleString("en-IN");
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const DEFAULT_FILTERS = { from: "", to: "", type: "", after: "", sort: "time", maxFare: 0, band: "" };
+let svc, user = null, isAdmin = false, filters = { ...DEFAULT_FILTERS }, bookState = null, adminSearch = "", editingBus = null;
+let toastTimer = null, boardTimer = null;
+
+function seed() {
+  const s = new BusService();
+  [["B101","Express Travels","AC Seater","Mumbai","Pune","06:30",450,12],
+   ["B102","Night Rider","AC Sleeper","Mumbai","Pune","22:00",650,12],
+   ["B103","City Link","Non-AC Seater","Pune","Nashik","09:15",350,3],
+   ["B104","Coastal Cruiser","AC Sleeper","Mumbai","Goa","18:45",1200,16],
+   ["B105","Hill Rider","Non-AC Seater","Pune","Mumbai","17:30",420,12]]
+    .forEach(a => s.addBus(new Bus(...a)));
+  const d1 = s.registerUser("Amit Shah", "9000000001"), d2 = s.registerUser("Riya Das", "9000000002"),
+        d3 = s.registerUser("Karan Mehta", "9000000003"), d4 = s.registerUser("Sneha Rao", "9000000004");
+  s.bookSeats("B103", d1, [1]); s.bookSeats("B103", d2, [2]); s.bookSeats("B103", d3, [3]);
+  s.joinWaiting("B103", d4);
+  s.bookSeats("B101", d1, [1, 2, 3]); s.bookSeats("B104", d2, [5, 6]); s.bookSeats("B102", d3, [4]);
+  s.undo.clear();
+  return s;
+}
+function load() {
+  const d = store.get("bms.v2");
+  try { svc = d ? BusService.fromJSON(d) : seed(); } catch (e) { svc = seed(); }
+  if (!d) save();
+  const u = store.get("bms.user"); if (u && svc.users.has(u.phone)) user = u;
+  isAdmin = store.get("bms.admin") === true;
+}
+function save() { store.set("bms.v2", svc.toJSON()); }
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 3600);
+}
+function openModal(title, bodyHtml, wide) {
+  $("modal").innerHTML = '<div class="m-head"><h3>' + title + '</h3><button class="x" data-act="close" aria-label="Close">&times;</button></div>' + bodyHtml;
+  $("overlay").classList.remove("hidden");
+}
+function closeModal() { $("overlay").classList.add("hidden"); bookState = null; }
+function confirmBox(title, text, okLabel, okClass) {
+  return new Promise(res => {
+    openModal(esc(title), '<div class="m-body"><p>' + esc(text) + '</p><div class="row-actions"><button class="btn ' + (okClass || "red") + '" id="cfOk">' + esc(okLabel) + '</button><button class="btn plain" id="cfNo">Keep it</button></div></div>');
+    $("cfOk").onclick = () => { closeModal(); res(true); };
+    $("cfNo").onclick = () => { closeModal(); res(false); };
+  });
+}
+const busIcon = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="21" rx="4" fill="#FFC20E"/><rect x="6" y="9" width="8" height="7" rx="1" fill="#1E2326"/><rect x="16" y="9" width="8" height="7" rx="1" fill="#1E2326"/><rect x="26" y="9" width="3" height="7" rx="1" fill="#1E2326"/><rect x="3" y="19" width="28" height="3" fill="#0E5A3A"/><circle cx="10" cy="27" r="3.4" fill="#fff" stroke="#1E2326" stroke-width="2"/><circle cx="24" cy="27" r="3.4" fill="#fff" stroke="#1E2326" stroke-width="2"/></svg>';
+
+// ---------------------------------------------------------------- router
+window.addEventListener("hashchange", render);
+function currentRoute() {
+  const p = location.hash.replace(/^#\/?/, "").split("/");
+  return { page: p[0] || "home", sub: p[1] || "" };
+}
+function render() {
+  clearInterval(boardTimer);
+  const r = currentRoute();
+  let inner;
+  if (r.page === "admin") {
+    if (!isAdmin) { location.replace("#/"); openAdminLogin(); return; }
+    inner = navbar("admin") + adminShell(r.sub || "dash");
+  } else {
+    const pages = { home: pHome, search: pSearch, trips: pTrips, how: pHow };
+    inner = navbar(r.page) + (pages[r.page] || pHome)() + footer();
+  }
+  $("root").innerHTML = inner;
+  if (r.page === "home") startBoard();
+  if (r.page === "search") renderResults();
+  if (r.page === "admin" && (r.sub === "bookings")) renderBookingList();
+  window.scrollTo(0, 0);
+}
+function refresh() { save(); const y = window.scrollY; render(); window.scrollTo(0, y); }
+
+function navbar(page) {
+  const link = (h, id, t) => '<a href="' + h + '"' + (page === id ? ' class="on"' : "") + '>' + t + '</a>';
+  return '<header class="bar"><div class="wrap bar-in"><a class="logo" href="#/">' + busIcon + 'Safar</a><nav class="links" aria-label="Main">' +
+    link("#/", "home", "Home") + link("#/search", "search", "Find buses") + link("#/trips", "trips", "My trips") + link("#/how", "how", "How it works") + '</nav><div class="bar-right">' +
+    (user ? '<span class="who">Hello, ' + esc(user.name.split(" ")[0]) + '</span><button class="btn plain sm" data-act="signout">Sign out</button>' : '<button class="btn yellow sm" data-act="signin">Sign in</button>') +
+    (isAdmin ? '<a class="btn plain sm" href="#/admin/dash">Admin panel</a>' : '<button class="btn plain sm" data-act="adminlogin">Admin</button>') +
+    '</div></div></header>';
+}
+function footer() {
+  const s = svc.stats();
+  return '<footer class="foot"><div class="wrap"><p class="live"><b>' + s.buses + ' buses</b> on ' + svc.routes().length + ' routes, <b>' + s.bookings + ' seats</b> booked, <b>' + s.waiting + '</b> passengers waiting for a seat.</p>' +
+    '<p>Safar is a student project for Data Structures and Algorithms in Java. The payment step and the tickets are for demonstration only.</p></div></footer>';
+}
+
+// ---------------------------------------------------------------- home
+function pHome() {
+  const cities = svc.cities().map(c => '<option value="' + esc(c) + '">').join("");
+  const routes = svc.routes();
+  return '<section class="hero"><div class="wrap"><div class="hero-grid"><div><h1>Choose your seat before you reach the bus stand.</h1>' +
+    '<p class="lead">Search intercity buses, pick the exact seat you want on the floor plan, and join the waiting list when a bus is full. The first cancelled seat is yours.</p></div>' +
+    '<div class="board" id="board" aria-live="off"></div></div>' +
+    '<form class="counter" id="homeSearch"><div class="f"><label for="hFrom">From</label><input id="hFrom" list="cityList" placeholder="Mumbai" autocomplete="off"></div>' +
+    '<div class="f"><label for="hTo">To</label><input id="hTo" list="cityList" placeholder="Pune" autocomplete="off"></div>' +
+    '<div class="f"><label for="hAfter">Leaving after</label><input id="hAfter" type="time"></div>' +
+    '<div class="f"><button class="btn yellow" type="submit" style="width:100%;padding:14px 26px">Find buses</button></div><datalist id="cityList">' + cities + '</datalist></form></div></section>' +
+    '<section class="block"><div class="wrap"><div class="sec-head"><h2>Routes running today</h2><p>Pick a route to see every bus on it.</p></div><div class="timetable">' +
+    routes.map(r => '<div class="tt-row"><div class="rt">' + esc(r.source) + ' to ' + esc(r.destination) + '</div><div class="info">' + r.count + (r.count === 1 ? " bus" : " buses") + ', first departure ' + r.first + '</div>' +
+      '<div class="fare">from ' + money(r.minFare) + '</div><button class="btn sm" data-act="route" data-from="' + esc(r.source) + '" data-to="' + esc(r.destination) + '">See buses</button></div>').join("") + '</div></div></section>' +
+    '<section class="block"><div class="wrap"><div class="sec-head"><h2>What you can do on Safar</h2></div><div class="three">' +
+    '<div><h3>Pick the exact seat</h3><p>Every bus has a live floor plan. Taken seats are greyed out, so you never choose a seat that is gone.</p></div>' +
+    '<div><h3>Wait for a seat in line</h3><p>When a bus is full you can join its waiting list. Passengers are served in the order they joined, and a cancelled seat goes to the first person in line.</p></div>' +
+    '<div><h3>Change your mind safely</h3><p>Cancel any ticket from My trips, or undo the last action you took if you tapped the wrong thing.</p></div></div></div></section>' +
+    '<section class="block"><div class="wrap"><div class="sec-head"><h2>Book in three steps</h2></div><div class="steps">' +
+    '<div class="step"><div class="n">1</div><h3>Search</h3><p>Enter where you are going and when you want to leave.</p></div>' +
+    '<div class="step"><div class="n">2</div><h3>Choose seats</h3><p>Tap up to six seats on the floor plan and check the fare.</p></div>' +
+    '<div class="step"><div class="n">3</div><h3>Confirm</h3><p>Enter your name and mobile number. Your ticket appears at once.</p></div></div></div></section>';
+}
+function startBoard() {
+  const routes = svc.routes(); if (!routes.length) { $("board").innerHTML = '<div class="dest">No routes</div>'; return; }
+  let i = 0;
+  const draw = () => {
+    const r = routes[i % routes.length], el = $("board"); if (!el) return;
+    el.innerHTML = '<div class="dest">' + esc(r.destination) + '</div><div class="from">from ' + esc(r.source) + '</div>' +
+      '<div class="meta"><span><b>' + r.first + '</b>first bus</span><span><b>' + r.count + '</b>' + (r.count === 1 ? "bus" : "buses") + '</span><span><b>' + r.minFare + '</b>rupees, lowest fare</span></div>';
+    el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); i++;
+  };
+  draw();
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && routes.length > 1) boardTimer = setInterval(draw, 3600);
+}
+document.addEventListener("submit", e => {
+  if (e.target.id === "homeSearch") {
+    e.preventDefault();
+    filters = { ...DEFAULT_FILTERS, from: $("hFrom").value, to: $("hTo").value, after: $("hAfter").value };
+    location.hash = "#/search";
+  }
+});
+
+// ---------------------------------------------------------------- search
+function pSearch() {
+  const cities = svc.cities().map(c => '<option value="' + esc(c) + '">').join("");
+  const maxFare = Math.max(...svc.allBuses().map(b => b.fare), 100);
+  const cap = filters.maxFare || maxFare;
+  return '<div class="page-head"><div class="wrap"><h1 style="font-size:clamp(2.2rem,5vw,3.2rem)">Find a bus</h1><p id="found"></p></div></div><div class="wrap"><div class="search-layout">' +
+    '<aside class="filters" aria-label="Filters"><h3>Filters</h3>' +
+    '<div><label for="fFrom">From</label><input id="fFrom" list="cityList2" value="' + esc(filters.from) + '" placeholder="Any city"></div>' +
+    '<div><label for="fTo">To</label><input id="fTo" list="cityList2" value="' + esc(filters.to) + '" placeholder="Any city"></div><datalist id="cityList2">' + cities + '</datalist>' +
+    '<div><label for="fAfter">Leaving after</label><input id="fAfter" type="time" value="' + esc(filters.after) + '"></div>' +
+    '<div><label>Time of day</label><div class="chips">' + BANDS.map(b => '<button type="button" class="chip' + (filters.band === b[0] ? " on" : "") + '" data-act="band" data-band="' + b[0] + '">' + b[1] + '</button>').join("") + '</div></div>' +
+    '<div><label for="fType">Bus type</label><select id="fType"><option value="">Any type</option>' + BUS_TYPES.map(t => '<option' + (filters.type === t ? " selected" : "") + '>' + t + '</option>').join("") + '</select></div>' +
+    '<div><label for="fFare">Highest fare: <span id="fareOut">' + money(cap) + '</span></label><input id="fFare" type="range" min="100" max="' + maxFare + '" step="50" value="' + cap + '"></div>' +
+    '<div><label for="fSort">Sort by</label><select id="fSort"><option value="time"' + (filters.sort === "time" ? " selected" : "") + '>Departure time</option><option value="fare"' + (filters.sort === "fare" ? " selected" : "") + '>Lowest fare</option><option value="seats"' + (filters.sort === "seats" ? " selected" : "") + '>Most seats free</option></select></div>' +
+    '<button class="btn plain sm" data-act="clear">Clear filters</button></aside><div id="results"></div></div></div>';
+}
+function renderResults() {
+  const maxAll = Math.max(...svc.allBuses().map(b => b.fare), 100);
+  const f = { ...filters, maxFare: filters.maxFare && filters.maxFare < maxAll ? filters.maxFare : 0 };
+  const list = svc.find(f);
+  $("found").textContent = list.length + (list.length === 1 ? " bus found" : " buses found");
+  $("results").innerHTML = list.length ? list.map(stripHtml).join("") :
+    '<div class="empty"><h3>No buses match</h3><p class="muted" style="margin-top:6px">Try a different time of day, raise the highest fare, or clear the filters.</p></div>';
+}
+function stripHtml(b) {
+  const free = b.available(), mine = b.seats.filter(s => s && user && s.phone === user.phone).length;
+  const bandName = BANDS.find(x => x[0] === Bus.band(b.departure))[1];
+  return '<article class="strip"><div class="time"><b>' + b.departureText + '</b><span>' + bandName + '</span></div>' +
+    '<div class="main"><div class="rt">' + esc(b.source) + ' to ' + esc(b.destination) + '</div><div class="muted small">' + esc(b.name) + ', bus ' + esc(b.id) + '</div>' +
+    '<div class="tags"><span class="tag">' + esc(b.type) + '</span><span class="tag ' + (free ? "ok" : "full") + '">' + (free ? free + " of " + b.seats.length + " seats free" : "Full") + '</span>' +
+    (b.waiting.length ? '<span class="tag wait">' + b.waiting.length + ' waiting</span>' : "") + (mine ? '<span class="tag ok">You hold ' + mine + '</span>' : "") + '</div></div>' +
+    '<div class="stub"><div><div class="price">' + money(b.fare) + '</div><div class="muted small">per seat</div></div>' +
+    '<button class="btn ' + (free ? "" : "yellow") + '" data-act="book" data-bus="' + esc(b.id) + '">' + (free ? "Choose seats" : "Join waiting list") + '</button></div></article>';
+}
+document.addEventListener("input", e => {
+  const id = e.target.id, map = { fFrom: "from", fTo: "to", fAfter: "after", fType: "type", fSort: "sort" };
+  if (map[id]) { filters[map[id]] = e.target.value; renderResults(); }
+  if (id === "fFare") { filters.maxFare = parseInt(e.target.value, 10); $("fareOut").textContent = money(filters.maxFare); renderResults(); }
+  if (id === "bSearch") { adminSearch = e.target.value; renderBookingList(); }
+});
+
+// ---------------------------------------------------------------- booking modal
+function openBook(busId) { if (!svc.buses.has(busId)) return; bookState = { busId, selected: [] }; renderBook(); }
+function qrSvg(seedNum) {
+  let x = (seedNum * 2654435761) >>> 0; const rnd = () => { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; };
+  const N = 21, cells = []; const finder = (ox, oy) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const edge = i === 0 || j === 0 || i === 6 || j === 6, core = i >= 2 && i <= 4 && j >= 2 && j <= 4; if (edge || core) cells.push([ox + i, oy + j]); } };
+  const inFinder = (i, j) => (i < 8 && j < 8) || (i > 12 && j < 8) || (i < 8 && j > 12);
+  finder(0, 0); finder(14, 0); finder(0, 14);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!inFinder(i, j) && rnd() > 0.52) cells.push([i, j]);
+  return '<svg viewBox="0 0 ' + N + ' ' + N + '" role="img" aria-label="Sample boarding code" shape-rendering="crispEdges"><rect width="' + N + '" height="' + N + '" fill="#fff"/>' + cells.map(c => '<rect x="' + c[0] + '" y="' + c[1] + '" width="1" height="1" fill="#1E2326"/>').join("") + '</svg>';
+}
+function renderBook() {
+  const bus = svc.buses.get(bookState.busId); if (!bus) { closeModal(); return; }
+  const sel = bookState.selected, n = bus.seats.length;
+  let seats = "";
+  for (let i = 0; i < n; i++) {
+    const num = i + 1, pos = i % 4, col = pos < 2 ? pos + 1 : pos + 2, row = Math.floor(i / 4) + 1, s = bus.seats[i];
+    const pos_ = 'style="grid-column:' + col + ';grid-row:' + row + '"';
+    if (s && user && s.phone === user.phone) seats += '<button class="seat mine" ' + pos_ + ' disabled aria-label="Seat ' + num + ', yours">' + num + '</button>';
+    else if (s) seats += '<button class="seat taken" ' + pos_ + ' disabled aria-label="Seat ' + num + ', taken">' + num + '</button>';
+    else seats += '<button class="seat' + (sel.includes(num) ? " sel" : "") + '" ' + pos_ + ' data-act="seat" data-n="' + num + '" aria-label="Seat ' + num + ', free" aria-pressed="' + sel.includes(num) + '">' + num + '</button>';
+  }
+  const floor = '<div><div class="floor"><div class="cab"><span>Front</span><svg width="30" height="30" viewBox="0 0 30 30" aria-label="Driver"><circle cx="15" cy="15" r="11" fill="none" stroke="#566068" stroke-width="3"/><circle cx="15" cy="15" r="3" fill="#566068"/><path d="M15 15 L5 20 M15 15 L25 20" stroke="#566068" stroke-width="3"/></svg></div><div class="seatgrid">' + seats + '</div></div>' +
+    '<div class="keys"><span><i style="background:#fff"></i>Free</span><span><i style="background:#0E5A3A"></i>Selected</span><span><i style="background:#FFC20E;border-color:#b88a00"></i>Yours</span><span><i style="background:#d6dbd5;border-color:#b5bcb3"></i>Taken</span></div></div>';
+  const who = user ? '<div class="line"><span>Passenger</span><b>' + esc(user.name) + '</b></div>' :
+    '<div class="field"><label for="pName">Full name</label><input id="pName" autocomplete="name"></div><div class="field"><label for="pPhone">Mobile number</label><input id="pPhone" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 digits"></div>';
+  let side;
+  if (bus.available() === 0) {
+    const pos = user ? bus.waiting.findIndex(w => w.phone === user.phone) : -1;
+    side = '<div class="receipt"><h4>This bus is full</h4>' + (pos !== -1 ? '<p>You are number <b>' + (pos + 1) + '</b> in line. A cancelled seat is given to you automatically.</p>'
+      : '<p>' + bus.waiting.length + (bus.waiting.length === 1 ? " passenger is" : " passengers are") + ' waiting. Join the line and you get the next cancelled seat.</p>' + who +
+        '<div class="err" id="bErr"></div><div class="row-actions" style="margin-top:12px"><button class="btn yellow" data-act="join">Join waiting list</button></div>') + '</div>';
+  } else {
+    side = '<div class="receipt"><h4>Your booking</h4><div class="line"><span>Seats</span><b>' + (sel.length ? sel.sort((a, b) => a - b).join(", ") : "none chosen") + '</b></div>' +
+      '<div class="line"><span>Fare per seat</span><b>' + money(bus.fare) + '</b></div>' + who +
+      '<div class="total"><span>Total</span><span>' + money(sel.length * bus.fare) + '</span></div><div class="err" id="bErr"></div>' +
+      '<div class="row-actions" style="margin-top:10px"><button class="btn" data-act="confirm"' + (sel.length ? "" : " disabled") + '>Confirm booking</button></div><p class="muted small" style="margin-top:8px">Demo only. No payment is taken. You can pick up to 6 seats.</p></div>';
+  }
+  openModal(esc(bus.source) + ' to ' + esc(bus.destination) + ', ' + bus.departureText, '<div class="m-body two"><div>' + floor + '</div>' + side + '</div>');
+}
+function identify() {
+  if (user) return user;
+  const u = svc.registerUser($("pName").value, $("pPhone").value);
+  user = { name: u.name, phone: u.phone }; store.set("bms.user", user); save(); return user;
+}
+function ticketHtml(bk) {
+  const bus = svc.buses.get(bk.busId);
+  return '<div class="ticket"><div class="tb"><div class="rt">' + esc(bus ? bus.source + " to " + bus.destination : bk.busId) + '</div><dl><dt>Booking</dt><dd>#' + bk.id + '</dd><dt>Passenger</dt><dd>' + esc(bk.name) + '</dd><dt>Bus</dt><dd>' + esc(bus ? bus.name + ", " + bus.id : bk.busId) +
+    '</dd><dt>Departs</dt><dd>' + (bus ? bus.departureText : "-") + '</dd><dt>Seat</dt><dd>' + bk.seat + '</dd><dt>Fare</dt><dd>' + money(bk.fare) + '</dd></dl></div><div class="qr">' + qrSvg(bk.id) + '<p>Sample code, not scannable</p></div></div>';
+}
+
+// ---------------------------------------------------------------- sign in
+function openSignIn() {
+  openModal("Sign in", '<div class="m-body"><p class="muted">Use your name and mobile number. A new passenger is registered automatically.</p><div><label for="sName">Full name</label><input id="sName" autocomplete="name"></div><div><label for="sPhone">Mobile number</label><input id="sPhone" inputmode="numeric" maxlength="10" placeholder="10 digits" autocomplete="tel"></div><div class="err" id="sErr"></div><div class="row-actions"><button class="btn" data-act="dosignin">Sign in</button></div></div>');
+}
+function openAdminLogin() {
+  openModal("Admin sign in", '<div class="m-body"><p class="muted">Enter the admin PIN. For this demo it is 1234.</p><div><label for="aPin">PIN</label><input id="aPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div><div class="err" id="aErr"></div><div class="row-actions"><button class="btn" data-act="doadmin">Open admin panel</button></div></div>');
+}
+
+// ---------------------------------------------------------------- my trips
+function pTrips() {
+  if (!user) return '<div class="page-head"><div class="wrap"><h1 style="font-size:clamp(2.2rem,5vw,3.2rem)">My trips</h1></div></div><div class="wrap" style="padding-top:26px"><div class="panel"><h3>Sign in to see your tickets</h3><p class="muted" style="margin:6px 0 14px">Your tickets and waiting list positions are saved against your mobile number.</p><button class="btn" data-act="signin">Sign in</button></div></div>';
+  const mine = svc.myBookings(user.phone), wait = svc.myWaiting(user.phone), top = svc.peekUndo(user.phone);
+  const undoText = top ? (top.type === "BOOK" ? "Your last action was a booking." : "Your last action was cancelling ticket #" + top.booking.id + ".") : "There is nothing to undo.";
+  return '<div class="page-head"><div class="wrap"><h1 style="font-size:clamp(2.2rem,5vw,3.2rem)">My trips</h1><p>' + esc(user.name) + ', ' + esc(user.phone) + '</p></div></div><div class="wrap" style="padding-top:26px">' +
+    '<div class="panel"><h3>Tickets</h3>' + (mine.length ? mine.map(b => {
+      const bus = svc.buses.get(b.busId);
+      return '<div class="li"><div class="l"><b>#' + b.id + ' ' + esc(bus ? bus.source + " to " + bus.destination : b.busId) + '</b><div class="muted small">Seat ' + b.seat + ', departs ' + (bus ? bus.departureText : "-") + ', ' + money(b.fare) + '</div></div><div class="row-actions"><button class="btn sm plain" data-act="ticket" data-id="' + b.id + '">View ticket</button><button class="btn sm red" data-act="cancel" data-id="' + b.id + '">Cancel ticket</button></div></div>';
+    }).join("") : '<p class="muted">You have no tickets yet. <a href="#/search">Find a bus</a> to book your first seat.</p>') + '</div>' +
+    '<div class="panel"><h3>Waiting lists</h3>' + (wait.length ? wait.map(w => '<div class="li"><div class="l"><b>' + esc(w.bus.source) + ' to ' + esc(w.bus.destination) + '</b><div class="muted small">Bus ' + esc(w.bus.id) + ', you are number ' + w.position + ' of ' + w.bus.waiting.length + '</div></div><button class="btn sm plain" data-act="leave" data-bus="' + esc(w.bus.id) + '">Leave list</button></div>').join("") : '<p class="muted">You are not waiting for any bus.</p>') + '</div>' +
+    '<div class="panel"><h3>Undo</h3><p class="muted" style="margin-bottom:10px">' + undoText + '</p><button class="btn sm plain" data-act="undo"' + (top ? "" : " disabled") + '>Undo last action</button></div></div>';
+}
+
+// ---------------------------------------------------------------- how it works
+function pHow() {
+  return '<div class="page-head"><div class="wrap"><h1 style="font-size:clamp(2.2rem,5vw,3.2rem)">How Safar works</h1><p>The data structures behind every screen of this project.</p></div></div><div class="wrap" style="padding-top:26px">' +
+    '<div class="tablewrap"><table class="ds"><tr><th>Data structure</th><th>What it does here</th><th>Speed</th></tr>' +
+    '<tr><td><b>HashMap</b></td><td>Finds a bus by its ID, a ticket by its booking number and a passenger by mobile number</td><td>O(1) on average</td></tr>' +
+    '<tr><td><b>ArrayList</b></td><td>Holds the sorted list of buses and the activity log</td><td>Sorting O(n log n)</td></tr>' +
+    '<tr><td><b>Queue</b></td><td>Keeps each full bus\'s waiting list in the order people joined</td><td>O(1)</td></tr>' +
+    '<tr><td><b>Stack</b></td><td>Remembers each person\'s last actions so Undo reverses the newest first</td><td>O(1)</td></tr>' +
+    '<tr><td><b>Binary search</b></td><td>The "Leaving after" filter jumps straight to the first bus on the sorted list</td><td>O(log n)</td></tr></table></div>' +
+    '<div class="panel"><h3>Try the waiting list</h3><ol style="margin:6px 0 0;padding-left:22px"><li>Sign in as a passenger, open bus B103 (Pune to Nashik) and join its waiting list.</li><li>Open the admin panel with PIN 1234 and cancel one B103 ticket from Bookings.</li><li>The first person in line gets the seat. Check My trips as the passenger.</li></ol></div>' +
+    '<p class="muted small">The Java console project and this website use the same logic. The website runs it in the browser so it can be shown on any phone.</p></div>';
+}
+
+// ---------------------------------------------------------------- admin
+const ADMIN_TABS = [["dash", "Overview"], ["buses", "Buses"], ["bookings", "Bookings"], ["waiting", "Waiting lists"], ["passengers", "Passengers"], ["log", "Activity"], ["settings", "Settings"]];
+function adminShell(sub) {
+  const views = { dash: aDash, buses: aBuses, bookings: aBookings, waiting: aWaiting, passengers: aPassengers, log: aLog, settings: aSettings };
+  if (!views[sub]) sub = "dash";
+  return '<div class="admin"><nav class="side" aria-label="Admin">' + ADMIN_TABS.map(t => '<a href="#/admin/' + t[0] + '"' + (t[0] === sub ? ' class="on"' : "") + '>' + t[1] + '</a>').join("") + '</nav><div class="a-main">' + views[sub]() + '</div></div>';
+}
+function logRow(a) {
+  const d = new Date(a.t);
+  return '<div class="logrow"><time>' + d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + '</time><b>' + esc(a.who) + '</b> ' + esc(a.msg) + '</div>';
+}
+function aDash() {
+  const s = svc.stats();
+  const rows = svc.allBuses().map(b => {
+    const booked = b.seats.length - b.available(), pct = Math.round(booked * 100 / b.seats.length);
+    const rev = b.seats.reduce((a, x) => a + (x ? x.fare : 0), 0);
+    return '<tr><td><b>' + esc(b.id) + '</b></td><td>' + esc(b.source) + ' to ' + esc(b.destination) + '</td><td>' + b.departureText + '</td><td><div class="meter" title="' + pct + '% booked"><i style="width:' + pct + '%"></i></div></td><td>' + booked + ' of ' + b.seats.length + '</td><td>' + b.waiting.length + '</td><td>' + money(rev) + '</td></tr>';
+  }).join("");
+  return '<h2>Overview</h2><div class="fig"><div><b>' + money(s.revenue) + '</b>Revenue from tickets</div><div><b>' + s.occupancy + '%</b>Seats booked</div><div><b>' + s.waiting + '</b>Passengers waiting</div><div><b>' + s.users + '</b>Registered passengers</div></div>' +
+    '<h3 style="margin-bottom:10px">Buses today</h3><div class="tablewrap"><table class="depot"><tr><th>Bus</th><th>Route</th><th>Departs</th><th>Seats booked</th><th></th><th>Waiting</th><th>Revenue</th></tr>' + (rows || '<tr><td colspan="7">No buses yet. Add one in Buses.</td></tr>') + '</table></div>' +
+    '<h3 style="margin-bottom:6px">Latest activity</h3><div class="panel">' + (svc.activity.slice(0, 6).map(logRow).join("") || '<p class="muted">Nothing has happened yet.</p>') + '</div>';
+}
+function aLog() { return '<h2>Activity</h2><div class="panel">' + (svc.activity.map(logRow).join("") || '<p class="muted">Nothing has happened yet.</p>') + '</div>'; }
+function aBuses() {
+  const e = editingBus ? svc.buses.get(editingBus) : null, v = f => e ? esc(e[f]) : "";
+  const rows = svc.allBuses().map(b => '<tr><td><b>' + esc(b.id) + '</b></td><td>' + esc(b.name) + '</td><td>' + esc(b.type) + '</td><td>' + esc(b.source) + ' to ' + esc(b.destination) + '</td><td>' + b.departureText + '</td><td>' + money(b.fare) + '</td><td>' + b.seats.length + '</td><td><div class="row-actions"><button class="btn sm plain" data-act="editBus" data-bus="' + esc(b.id) + '">Edit</button><button class="btn sm red" data-act="removeBus" data-bus="' + esc(b.id) + '">Remove</button></div></td></tr>').join("");
+  return '<h2>Buses</h2><div class="panel"><h3>' + (e ? "Edit bus " + esc(e.id) : "Add a bus") + '</h3><div class="form-grid">' +
+    '<div><label for="mId">Bus ID</label><input id="mId" value="' + v("id") + '"' + (e ? " disabled" : "") + ' placeholder="B106"></div><div><label for="mName">Bus name</label><input id="mName" value="' + v("name") + '"></div>' +
+    '<div><label for="mType">Type</label><select id="mType">' + BUS_TYPES.map(t => '<option' + (e && e.type === t ? " selected" : "") + '>' + t + '</option>').join("") + '</select></div>' +
+    '<div><label for="mSeats">Seats</label><input id="mSeats" type="number" min="1" max="60" value="' + (e ? e.seats.length : 12) + '"' + (e ? " disabled" : "") + '></div>' +
+    '<div><label for="mSrc">From</label><input id="mSrc" value="' + v("source") + '"></div><div><label for="mDst">To</label><input id="mDst" value="' + v("destination") + '"></div>' +
+    '<div><label for="mTime">Departure</label><input id="mTime" type="time" value="' + (e ? e.departureText : "08:00") + '"></div><div><label for="mFare">Fare per seat (Rs.)</label><input id="mFare" type="number" min="1" value="' + (e ? e.fare : 400) + '"></div></div>' +
+    '<div class="err" id="mErr"></div><div class="row-actions"><button class="btn" data-act="saveBus">' + (e ? "Save changes" : "Add bus") + '</button>' + (e ? '<button class="btn plain" data-act="cancelEdit">Discard changes</button>' : "") + '</div></div>' +
+    '<div class="tablewrap"><table class="depot"><tr><th>ID</th><th>Name</th><th>Type</th><th>Route</th><th>Departs</th><th>Fare</th><th>Seats</th><th></th></tr>' + (rows || '<tr><td colspan="8">No buses yet.</td></tr>') + '</table></div>';
+}
+function readBusForm() {
+  const g = id => $(id).value.trim();
+  const f = { id: g("mId"), name: g("mName"), type: g("mType"), source: g("mSrc"), destination: g("mDst"), time: g("mTime"), fare: parseInt(g("mFare"), 10), seats: parseInt(g("mSeats"), 10) };
+  if (!f.id || !f.name || !f.source || !f.destination || !f.time) throw new Error("Fill in every field.");
+  if (!(f.fare > 0)) throw new Error("The fare must be more than 0.");
+  if (!editingBus && !(f.seats >= 1 && f.seats <= 60)) throw new Error("Seats must be between 1 and 60.");
+  if (f.source.toLowerCase() === f.destination.toLowerCase()) throw new Error("From and To must be different cities.");
+  return f;
+}
+function aBookings() {
+  const top = svc.peekUndo("admin");
+  return '<h2>Bookings</h2><div class="panel"><div class="form-grid" style="grid-template-columns:1fr"><div><label for="bSearch">Search by passenger, mobile number, bus or booking number</label><input id="bSearch" value="' + esc(adminSearch) + '"></div></div>' +
+    '<div class="row-actions" style="margin-top:12px"><button class="btn sm plain" data-act="csv">Download CSV</button><button class="btn sm plain" data-act="undo"' + (top ? "" : " disabled") + '>Undo my last action</button></div></div><div class="panel" id="bookingList"></div>';
+}
+function renderBookingList() {
+  const q = adminSearch.trim().toLowerCase();
+  const list = [...svc.bookings.values()].sort((a, b) => a.id - b.id).filter(b => !q || (b.name + " " + b.phone + " " + b.busId + " #" + b.id).toLowerCase().includes(q));
+  $("bookingList").innerHTML = list.length ? list.map(b => {
+    const bus = svc.buses.get(b.busId);
+    return '<div class="li"><div class="l"><b>#' + b.id + ' ' + esc(b.name) + '</b> <span class="muted">' + esc(b.phone) + '</span><div class="muted small">Bus ' + esc(b.busId) + (bus ? ', ' + esc(bus.source) + ' to ' + esc(bus.destination) : "") + ', seat ' + b.seat + ', ' + money(b.fare) + '</div></div><button class="btn sm red" data-act="cancel" data-id="' + b.id + '">Cancel ticket</button></div>';
+  }).join("") : '<p class="muted">No bookings match your search.</p>';
+}
+function aWaiting() {
+  const rows = svc.allBuses().filter(b => b.waiting.length);
+  return '<h2>Waiting lists</h2>' + (rows.length ? rows.map(b => '<div class="panel"><h3>' + esc(b.id) + ', ' + esc(b.source) + ' to ' + esc(b.destination) + '</h3>' +
+    b.waiting.map((w, i) => '<div class="li"><div class="l"><b>' + (i + 1) + '. ' + esc(w.name) + '</b> <span class="muted">' + esc(w.phone) + '</span></div><button class="btn sm plain" data-act="dropWait" data-bus="' + esc(b.id) + '" data-phone="' + esc(w.phone) + '">Remove from list</button></div>').join("") + '</div>').join("")
+    : '<div class="panel"><p class="muted">No one is waiting. A waiting list appears here when a bus is full and a passenger joins it.</p></div>');
+}
+function aPassengers() {
+  const rows = svc.passengerSummary().map(p => '<tr><td><b>' + esc(p.name) + '</b></td><td>' + esc(p.phone) + '</td><td>' + p.tickets + '</td><td>' + money(p.spent) + '</td></tr>').join("");
+  return '<h2>Passengers</h2><div class="tablewrap"><table class="depot"><tr><th>Name</th><th>Mobile</th><th>Tickets</th><th>Spent</th></tr>' + (rows || '<tr><td colspan="4">No passengers yet.</td></tr>') + '</table></div>';
+}
+function aSettings() {
+  return '<h2>Settings</h2><div class="panel"><h3>Demo data</h3><p class="muted" style="margin-bottom:12px">Restore the sample buses, bookings and waiting list. This removes every change you made in this browser.</p><button class="btn red sm" data-act="reset">Restore demo data</button></div>' +
+    '<div class="panel"><h3>Sign out</h3><button class="btn plain sm" data-act="adminlogout">Sign out of admin</button></div>';
+}
+
+// ---------------------------------------------------------------- clicks
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act, bus = el.dataset.bus, id = parseInt(el.dataset.id, 10);
+  try {
+    switch (act) {
+      case "close": closeModal(); break;
+      case "signin": openSignIn(); break;
+      case "dosignin": {
+        try { const u = svc.registerUser($("sName").value, $("sPhone").value); user = { name: u.name, phone: u.phone }; store.set("bms.user", user); save(); closeModal(); render(); toast("Signed in as " + u.name + "."); }
+        catch (err) { $("sErr").textContent = err.message; } break;
+      }
+      case "signout": user = null; store.del("bms.user"); render(); toast("Signed out."); break;
+      case "adminlogin": openAdminLogin(); break;
+      case "doadmin":
+        if ($("aPin").value !== ADMIN_PIN) { $("aErr").textContent = "That PIN is wrong. The demo PIN is 1234."; break; }
+        isAdmin = true; store.set("bms.admin", true); closeModal(); location.hash = "#/admin/dash"; render(); break;
+      case "adminlogout": isAdmin = false; store.del("bms.admin"); location.hash = "#/"; render(); break;
+      case "route": filters = { ...DEFAULT_FILTERS, from: el.dataset.from, to: el.dataset.to }; location.hash = "#/search"; break;
+      case "band": filters.band = filters.band === el.dataset.band ? "" : el.dataset.band; document.querySelectorAll("[data-act=band]").forEach(b => b.classList.toggle("on", b.dataset.band === filters.band)); renderResults(); break;
+      case "clear": filters = { ...DEFAULT_FILTERS }; render(); break;
+      case "book": openBook(bus); break;
+      case "seat": {
+        const n = parseInt(el.dataset.n, 10), s = bookState.selected, i = s.indexOf(n);
+        if (i === -1) { if (s.length >= 6) { toast("You can choose up to 6 seats."); break; } s.push(n); } else s.splice(i, 1);
+        const keep = { n: $("pName") ? $("pName").value : "", p: $("pPhone") ? $("pPhone").value : "" };
+        renderBook(); if ($("pName")) { $("pName").value = keep.n; $("pPhone").value = keep.p; } break;
+      }
+      case "confirm": {
+        const u = identify(), made = svc.bookSeats(bookState.busId, u, bookState.selected);
+        closeModal(); save(); render();
+        openModal("Booking confirmed", '<div class="m-body">' + made.map(ticketHtml).join("") + '<div class="row-actions"><button class="btn" onclick="window.print()">Print tickets</button><button class="btn plain" data-act="close">Done</button></div></div>'); break;
+      }
+      case "join": { const u = identify(), p = svc.joinWaiting(bookState.busId, u); save(); renderBook(); toast("You are number " + p + " in line."); break; }
+      case "leave": svc.leaveWaiting(bus, user.phone); refresh(); toast("You left the waiting list."); break;
+      case "ticket": openModal("Your ticket", '<div class="m-body">' + ticketHtml(svc.bookings.get(id)) + '<div class="row-actions"><button class="btn" onclick="window.print()">Print ticket</button><button class="btn plain" data-act="close">Close</button></div></div>'); break;
+      case "cancel": {
+        const bk = svc.bookings.get(id); if (!bk) break;
+        if (!(await confirmBox("Cancel ticket #" + id + "?", bk.name + ", bus " + bk.busId + ", seat " + bk.seat + ". The seat goes to the first passenger on the waiting list, if there is one.", "Cancel ticket"))) break;
+        const r = svc.cancel(id, isAdmin && currentRoute().page === "admin" ? { role: "admin" } : { role: "user", phone: user.phone, name: user.name });
+        if (!r.ok) { toast(r.error); break; }
+        refresh(); toast(r.promoted ? "Ticket cancelled. " + r.promoted.name + " now has seat " + r.promoted.seat + "." : "Ticket cancelled."); break;
+      }
+      case "undo": { const key = currentRoute().page === "admin" ? "admin" : user.phone; toast(svc.undoLast(key)); refresh(); break; }
+      case "saveBus": {
+        const f = readBusForm();
+        if (editingBus) { svc.updateBus(editingBus, f); editingBus = null; toast("Bus updated."); }
+        else { if (!svc.addBus(new Bus(f.id, f.name, f.type, f.source, f.destination, f.time, f.fare, f.seats))) throw new Error("A bus with this ID already exists."); toast("Bus added."); }
+        refresh(); break;
+      }
+      case "editBus": editingBus = bus; render(); break;
+      case "cancelEdit": editingBus = null; render(); break;
+      case "removeBus": {
+        const n = [...svc.bookings.values()].filter(x => x.busId === bus).length;
+        if (!(await confirmBox("Remove bus " + bus + "?", n + " ticket(s) on this bus will be removed too. This cannot be undone.", "Remove bus"))) break;
+        svc.removeBus(bus); refresh(); toast("Bus removed."); break;
+      }
+      case "dropWait": svc.leaveWaiting(bus, el.dataset.phone); refresh(); toast("Removed from the waiting list."); break;
+      case "csv": { const blob = new Blob([svc.bookingsCsv()], { type: "text/csv" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bookings.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); break; }
+      case "reset":
+        if (!(await confirmBox("Restore demo data?", "Buses, tickets and waiting lists return to the sample data.", "Restore demo data"))) break;
+        svc = seed(); save(); render(); toast("Demo data restored."); break;
+    }
+  } catch (err) {
+    if (act === "saveBus") { const m = $("mErr"); if (m) m.textContent = err.message; }
+    else if ($("bErr")) $("bErr").textContent = err.message; else toast(err.message);
+  }
+});
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+load();
+render();
+</script>
+</body>
+</html>
